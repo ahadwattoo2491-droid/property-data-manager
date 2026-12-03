@@ -719,12 +719,28 @@
         .lightbox img { max-width: 92vw; max-height: 82vh; border-radius: 6px; }
         .lightbox .lb-bar { color: #fff; font-size: 13px; display: flex; gap: 14px; align-items: center; }
         .lightbox .lb-bar button { background: #fff; border: none; border-radius: 6px; padding: 6px 12px; font-weight: 600; cursor: pointer; }
+
+        .auth-screen canvas#bg3d { position:absolute; inset:0; width:100%; height:100%; display:block; }
+        .auth-container { position:relative; z-index:1; transform-style:preserve-3d; transition:transform .15s ease-out; animation:enter3d .9s cubic-bezier(.2,.8,.2,1) both; }
+        @keyframes enter3d { from { opacity:0; transform:perspective(900px) rotateX(35deg) translateY(60px) scale(.92); } to { opacity:1; transform:perspective(900px) rotateX(0) translateY(0) scale(1); } }
+        .modal.active .modal-content { animation:modal3d .55s cubic-bezier(.2,.8,.2,1) both; }
+        @keyframes modal3d { from { opacity:0; transform:perspective(900px) rotateX(-25deg) translateY(-40px); } to { opacity:1; transform:perspective(900px) rotateX(0) translateY(0); } }
+        .stat, .land-item { transform-style:preserve-3d; transition:transform .15s ease-out, box-shadow .2s; will-change:transform; }
+        .land-item:hover, .stat:hover { box-shadow:0 14px 28px rgba(30,64,175,.22); }
+        .btn-submit, .btn-add, .btn-save, .shape-btn { box-shadow:0 4px 0 rgba(0,0,0,.22); transition:transform .12s, box-shadow .12s; }
+        .btn-submit:active, .btn-add:active, .btn-save:active, .shape-btn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.22); }
+        .consent { display:flex; gap:8px; align-items:flex-start; font-size:12px; color:#374151; margin:0 0 14px; }
+        .consent input { width:auto; margin-top:3px; }
+        .legal-links { font-size:11px; text-align:center; margin-top:10px; opacity:.9; }
+        .legal-links a { color:inherit; margin:0 6px; }
+        @media (prefers-reduced-motion: reduce) { .auth-container, .modal.active .modal-content { animation:none; } }
     </style>
 </head>
 <body>
     <!-- AUTH SCREEN -->
     <div class="app-loader" id="appLoader"><div class="spinner"></div><div>Loading Land Manager...</div></div>
     <div class="auth-screen" id="authScreen">
+        <canvas id="bg3d"></canvas>
         <div class="auth-container">
             <h1>🗺️ Land Manager</h1>
             <p>Track your properties with ease</p>
@@ -763,6 +779,7 @@
                     <label>Password</label>
                     <input type="password" id="signupPassword" required placeholder="••••••••" minlength="6">
                 </div>
+                <label class="consent"><input type="checkbox" id="signupConsent" required> <span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
                 <button type="submit" class="btn-submit">Create Account</button>
                 <div class="auth-message" id="signupMessage"></div>
             </form>
@@ -773,6 +790,7 @@
                     🔵 Sign in with Google
                 </button>
             </div>
+            <div class="legal-links" style="color:#6b7280"><a href="terms.html" target="_blank" rel="noopener">Terms</a>|<a href="privacy.html" target="_blank" rel="noopener">Privacy</a><br>By continuing you accept both.</div>
             <div class="auth-credit"><div class="credit-badge">✨ Created by <b>Abdul Ahad</b><br><a href="mailto:ahadwattoo2491@gmail.com">ahadwattoo2491@gmail.com</a></div></div>
         </div>
     </div>
@@ -832,7 +850,7 @@
                     <p style="margin-top: 8px;">Select a shape and draw on the map</p>
                 </div>
             </div>
-            <div class="sidebar-footer"><div class="credit-badge">✨ Created by <b>Abdul Ahad</b><br><a href="mailto:ahadwattoo2491@gmail.com">ahadwattoo2491@gmail.com</a><br><span style="opacity:.7;font-size:10px">v6</span></div></div>
+            <div class="sidebar-footer"><div class="legal-links" style="color:#6b7280;margin:0 0 8px"><a href="terms.html" target="_blank" rel="noopener">Terms</a>|<a href="privacy.html" target="_blank" rel="noopener">Privacy</a></div><div class="credit-badge">✨ Created by <b>Abdul Ahad</b><br><a href="mailto:ahadwattoo2491@gmail.com">ahadwattoo2491@gmail.com</a><br><span style="opacity:.7;font-size:10px">v7</span></div></div>
         </div>
 
         <!-- Map -->
@@ -927,6 +945,84 @@
     <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
     
     <!-- Firebase SDK -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        (function () {
+            var canvas = document.getElementById('bg3d');
+            if (!canvas || typeof THREE === 'undefined') return;
+            try {
+                var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+                var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                var scene = new THREE.Scene();
+                var cam = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
+                cam.position.set(0, 7, 14); cam.lookAt(0, 0, 0);
+                var geo = new THREE.PlaneGeometry(60, 60, 48, 48); geo.rotateX(-Math.PI / 2);
+                var terrain = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xbfdbfe, wireframe: true, transparent: true, opacity: 0.35 }));
+                terrain.position.y = -3; scene.add(terrain);
+                var pos = geo.attributes.position, blocks = [], i;
+                for (i = 0; i < 8; i++) {
+                    var b = new THREE.Mesh(new THREE.BoxGeometry(1.6 + Math.random() * 2, 1 + Math.random() * 3, 1.6 + Math.random() * 2),
+                        new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.55 }));
+                    b.position.set((Math.random() - 0.5) * 26, Math.random() * 3 - 1, (Math.random() - 0.5) * 10 - 4);
+                    b.userData = { s: 0.2 + Math.random() * 0.5, p: Math.random() * 6, y: b.position.y };
+                    scene.add(b); blocks.push(b);
+                }
+                var pg = new THREE.BufferGeometry(), pa = new Float32Array(240 * 3);
+                for (i = 0; i < pa.length; i++) pa[i] = (Math.random() - 0.5) * 40;
+                pg.setAttribute('position', new THREE.BufferAttribute(pa, 3));
+                var pts = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xffffff, size: 0.12, transparent: true, opacity: 0.8 }));
+                scene.add(pts);
+                var mx = 0, my = 0;
+                window.addEventListener('mousemove', function (e) { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
+                function resize() {
+                    var w = canvas.clientWidth, h = canvas.clientHeight;
+                    if (!w || !h) return;
+                    renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+                }
+                window.addEventListener('resize', resize);
+                var t0 = performance.now();
+                function loop() {
+                    requestAnimationFrame(loop);
+                    var screen = document.getElementById('authScreen');
+                    if (document.hidden || !screen || !screen.classList.contains('active')) return;
+                    resize();
+                    var t = reduce ? 0 : (performance.now() - t0) / 1000;
+                    for (var v = 0; v < pos.count; v++) {
+                        var x = pos.getX(v), z = pos.getZ(v);
+                        pos.setY(v, Math.sin(x * 0.3 + t) * Math.cos(z * 0.3 + t * 0.8) * 1.2);
+                    }
+                    pos.needsUpdate = true;
+                    blocks.forEach(function (m) {
+                        m.rotation.y = t * m.userData.s; m.rotation.x = t * m.userData.s * 0.5;
+                        m.position.y = m.userData.y + Math.sin(t + m.userData.p) * 0.6;
+                    });
+                    pts.rotation.y = t * 0.03;
+                    cam.position.x += (mx * 4 - cam.position.x) * 0.05;
+                    cam.position.y += (7 - my * 3 - cam.position.y) * 0.05;
+                    cam.lookAt(0, 0, 0);
+                    renderer.render(scene, cam);
+                }
+                resize(); loop();
+            } catch (err) { console.warn('3D background disabled:', err.message); }
+
+            // 3D tilt on cards (mouse only)
+            var sel = '.auth-container, .stat, .land-item';
+            document.addEventListener('mousemove', function (e) {
+                var el = e.target.closest && e.target.closest(sel);
+                if (!el || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+                var r = el.getBoundingClientRect();
+                var px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+                var k = el.classList.contains('auth-container') ? 6 : 12;
+                el.style.transform = 'perspective(800px) rotateX(' + (-py * k) + 'deg) rotateY(' + (px * k) + 'deg) translateZ(6px)';
+            });
+            document.addEventListener('mouseout', function (e) {
+                var el = e.target.closest && e.target.closest(sel);
+                if (el && !el.contains(e.relatedTarget)) el.style.transform = '';
+            });
+        })();
+    </script>
+
     <!-- COOKIE CONSENT BANNER -->
     <div class="cookie-banner" id="cookieBanner" role="dialog" aria-live="polite" aria-label="Cookie notice">
         <b>🍪 We use cookies</b>
@@ -978,7 +1074,7 @@
     </script>
 
     <script>
-        console.log('BUILD: compat-v6 (files + password reset)');
+        console.log('BUILD: compat-v7 (3d + legal)');
         window.__fbReady = false;
         (function () {
             var files = ['firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js'];
@@ -1055,21 +1151,18 @@
             document.body.appendChild(cfgBox);
         }
         console.log('Starting Firebase initialization...');
-        console.log('Firebase Config:', firebaseConfig);
         
         let app, auth, db;
         
         try {
             app = firebase.initializeApp(firebaseConfig);
-            console.log('✓ Firebase app initialized:', app);
-            
+                        
             auth = firebase.auth();
             // Keep the user signed in across browser restarts (until they press Logout)
             auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
                 .then(function () { console.log('✓ Login persistence: LOCAL (stays signed in)'); })
                 .catch(function (err) { console.warn('Could not set LOCAL persistence:', err); });
-            console.log('✓ Firebase Auth loaded:', auth);
-            
+                        
             db = firebase.firestore();
             console.log('✓ Firestore loaded:', db);
         } catch (error) {
@@ -1087,8 +1180,8 @@
                 currentUser = user;
                 document.getElementById('authScreen').classList.remove('active');
                 document.getElementById('appContainer').style.display = 'flex';
-                document.getElementById('userName').textContent = user.displayName || 'User';
-                document.getElementById('userEmail').textContent = user.email;
+                document.getElementById('userName').textContent = (user.displayName || 'User').split(' ')[0];
+                document.getElementById('userEmail').textContent = maskEmail(user.email);
                 if (!map) {
                     initMap();
                 } else {
@@ -1103,6 +1196,13 @@
         });
 
         // ============ AUTH FUNCTIONS ============
+        function maskEmail(e) {
+            var p = String(e || '').split('@');
+            if (p.length < 2) return '***';
+            var u = p[0];
+            return u.charAt(0) + '***' + (u.length > 1 ? u.charAt(u.length - 1) : '') + '@' + p[1];
+        }
+
         function switchAuthTab(tab) {
             document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
@@ -1167,7 +1267,7 @@
                 
                 auth.signInWithPopup(provider)
                     .then((result) => {
-                        console.log('Google login successful:', result.user);
+                        console.log('Google login successful');
                         showAuthMessage('Google login successful!', false, 'loginMessage');
                     })
                     .catch((error) => {
@@ -1204,7 +1304,7 @@
             }
             try {
                 await auth.sendPasswordResetEmail(email);
-                showAuthMessage('If an account exists for ' + email + ', a reset link has been sent. Check your inbox and spam folder.', false, 'loginMessage');
+                showAuthMessage('If an account exists for ' + maskEmail(email) + ', a reset link has been sent. Check your inbox and spam folder.', false, 'loginMessage');
             } catch (error) {
                 console.error('Password reset error:', error);
                 var msg = error.message;
