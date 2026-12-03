@@ -734,6 +734,20 @@
         .legal-links { font-size:11px; text-align:center; margin-top:10px; opacity:.9; }
         .legal-links a { color:inherit; margin:0 6px; }
         @media (prefers-reduced-motion: reduce) { .auth-container, .modal.active .modal-content { animation:none; } }
+
+        .legal-modal { display:none; position:fixed; inset:0; z-index:3500; background:rgba(0,0,0,.6); align-items:center; justify-content:center; padding:16px; }
+        .legal-modal.show { display:flex; }
+        .legal-box { background:#fff; color:#111827; width:100%; max-width:760px; max-height:88vh; border-radius:14px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.4); animation:modal3d .5s cubic-bezier(.2,.8,.2,1) both; }
+        .legal-head { display:flex; align-items:center; gap:8px; padding:12px 16px; border-bottom:1px solid #e5e7eb; background:#f9fafb; }
+        .legal-tab { border:none; background:none; padding:8px 12px; font-weight:700; font-size:13px; color:#6b7280; cursor:pointer; border-bottom:2px solid transparent; }
+        .legal-tab.active { color:#1e40af; border-bottom-color:#1e40af; }
+        .legal-close { margin-left:auto; border:none; background:#e5e7eb; border-radius:6px; padding:6px 12px; font-weight:700; cursor:pointer; }
+        .legal-body { overflow-y:auto; padding:8px 24px 24px; font-size:14px; line-height:1.65; }
+        .legal-body h2 { color:#1e40af; font-size:16px; margin-top:22px; }
+        .legal-body .meta { color:#6b7280; font-size:12px; }
+        .legal-body .note { background:#fef3c7; border-radius:8px; padding:10px 14px; font-size:12px; margin-top:16px; }
+        .legal-section { display:none; }
+        .legal-section.show { display:block; }
     </style>
 </head>
 <body>
@@ -779,7 +793,7 @@
                     <label>Password</label>
                     <input type="password" id="signupPassword" required placeholder="••••••••" minlength="6">
                 </div>
-                <label class="consent"><input type="checkbox" id="signupConsent" required> <span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+                <label class="consent"><input type="checkbox" id="signupConsent" required> <span>I agree to the <a href="#" onclick="openLegal('terms');return false;">Terms &amp; Conditions</a> and <a href="#" onclick="openLegal('privacy');return false;">Privacy Policy</a>.</span></label>
                 <button type="submit" class="btn-submit">Create Account</button>
                 <div class="auth-message" id="signupMessage"></div>
             </form>
@@ -790,7 +804,7 @@
                     🔵 Sign in with Google
                 </button>
             </div>
-            <div class="legal-links" style="color:#6b7280"><a href="terms.html" target="_blank" rel="noopener">Terms</a>|<a href="privacy.html" target="_blank" rel="noopener">Privacy</a><br>By continuing you accept both.</div>
+            <div class="legal-links" style="color:#6b7280"><a href="#" onclick="openLegal('terms');return false;">Terms</a>|<a href="#" onclick="openLegal('privacy');return false;">Privacy</a><br>By continuing you accept both.</div>
             <div class="auth-credit"><div class="credit-badge">✨ Created by <b>Abdul Ahad</b><br><a href="mailto:ahadwattoo2491@gmail.com">ahadwattoo2491@gmail.com</a></div></div>
         </div>
     </div>
@@ -850,7 +864,7 @@
                     <p style="margin-top: 8px;">Select a shape and draw on the map</p>
                 </div>
             </div>
-            <div class="sidebar-footer"><div class="legal-links" style="color:#6b7280;margin:0 0 8px"><a href="terms.html" target="_blank" rel="noopener">Terms</a>|<a href="privacy.html" target="_blank" rel="noopener">Privacy</a></div><div class="credit-badge">✨ Created by <b>Abdul Ahad</b><br><a href="mailto:ahadwattoo2491@gmail.com">ahadwattoo2491@gmail.com</a><br><span style="opacity:.7;font-size:10px">v7</span></div></div>
+            <div class="sidebar-footer"><div class="legal-links" style="color:#6b7280;margin:0 0 8px"><a href="#" onclick="openLegal('terms');return false;">Terms</a>|<a href="#" onclick="openLegal('privacy');return false;">Privacy</a></div><div class="credit-badge">✨ Created by <b>Abdul Ahad</b><br><a href="mailto:ahadwattoo2491@gmail.com">ahadwattoo2491@gmail.com</a><br><span style="opacity:.7;font-size:10px">v8</span></div></div>
         </div>
 
         <!-- Map -->
@@ -1023,6 +1037,61 @@
         })();
     </script>
 
+    <!-- LEGAL POP-UP (Privacy Policy / Terms) -->
+    <div class="legal-modal" id="legalModal" onclick="if(event.target===this)closeLegal()">
+        <div class="legal-box" role="dialog" aria-modal="true" aria-label="Legal information">
+            <div class="legal-head">
+                <button type="button" class="legal-tab" id="tabPrivacy" onclick="openLegal('privacy')">Privacy Policy</button>
+                <button type="button" class="legal-tab" id="tabTerms" onclick="openLegal('terms')">Terms &amp; Conditions</button>
+                <button type="button" class="legal-close" onclick="closeLegal()">Close ✕</button>
+            </div>
+            <div class="legal-body">
+                <div class="legal-section" id="legalPrivacy"><p class="meta">Effective date: 3 December 2026 &middot; Operator: Abdul Ahad &middot; Contact: <a href="mailto:ahadwattoo2491@gmail.com">ahadwattoo2491@gmail.com</a></p>
+<h2>1. Who we are</h2><p>Land Manager ("the App", "we") is operated by Abdul Ahad. For any privacy question or request, email <a href="mailto:ahadwattoo2491@gmail.com">ahadwattoo2491@gmail.com</a>.</p>
+<h2>2. Information we collect</h2><ul><li><b>Account data:</b> your name and email address, and your Google profile name and email if you sign in with Google. Passwords are handled by Firebase Authentication; we never see or store your password.</li>
+<li><b>Property data you enter:</b> property names, locations, areas, types, statuses, notes and map boundary coordinates.</li><li><b>Files you upload:</b> images and documents you attach to properties.</li>
+<li><b>Technical data:</b> your IP address and browser details are processed by our hosting and cloud providers to deliver the service and keep it secure.</li></ul>
+<h2>3. How we use it</h2><p>To create and secure your account, store and show your properties and files, send password-reset emails, protect the service from abuse, and respond to your requests. We do not sell your data and do not use it for advertising.</p>
+<h2>4. Who processes your data</h2><p>We use Google Firebase (Authentication and Firestore database) and Netlify or Firebase Hosting to run the App. Map images are loaded from OpenStreetMap and Esri, which receive your IP address and the map area requested. These providers process data under their own privacy policies and may store it outside your country.</p>
+<h2>5. Cookies and local storage</h2><p>We use essential cookies and browser storage to keep you signed in and to remember your cookie choice. You can clear them in your browser at any time, but you may be signed out.</p>
+<h2>6. Who can see your data</h2><p>Your properties and files are tied to your account and protected by access rules so that only you can read them. We do not share them with other users. We may disclose data only if required by law.</p>
+<h2>7. Retention and deletion</h2><p>We keep your data while your account is active. To delete your account and all property data and files, email us from your registered address and we will delete it within 30 days.</p>
+<h2>8. Security</h2><p>Data is transmitted over HTTPS and stored with Google Cloud. No online service is completely secure, so please use a strong, unique password.</p>
+<h2>9. Your rights</h2><p>You may ask to access, correct, export or delete your personal data, and to withdraw consent, by emailing us. Depending on where you live, you may also have the right to complain to your local data protection authority.</p>
+<h2>10. Children</h2><p>The App is not intended for anyone under 18, and we do not knowingly collect data from children.</p>
+<h2>11. Changes</h2><p>We may update this policy. The effective date above shows the latest version, and material changes will be announced in the App.</p>
+<div class="note">This policy is a general template and not legal advice. Have it reviewed by a qualified lawyer for your situation.</div></div>
+                <div class="legal-section" id="legalTerms"><p class="meta">Effective date: 3 December 2026 &middot; Operator: Abdul Ahad &middot; Contact: <a href="mailto:ahadwattoo2491@gmail.com">ahadwattoo2491@gmail.com</a></p>
+<h2>1. Acceptance</h2><p>By creating an account or using Land Manager you agree to these Terms and to our <a href="#" onclick="openLegal('privacy');return false;">Privacy Policy</a>. If you do not agree, do not use the App.</p>
+<h2>2. Eligibility and accounts</h2><p>You must be at least 18. You are responsible for keeping your login secure and for all activity under your account. Tell us promptly if you suspect unauthorised access.</p>
+<h2>3. Acceptable use</h2><p>You agree not to break the law, upload malicious files or content you have no right to share, attempt to access other users' data, disrupt or reverse-engineer the service, or use it to harass or defraud others.</p>
+<h2>4. Your content</h2><p>You keep ownership of the property information and files you add. You give us permission to store and process them only to operate the App for you. You confirm you have the right to upload them.</p>
+<h2>5. Maps and measurements</h2><p>Areas and boundaries are calculated from points you draw on map imagery and are approximate. They are not a legal survey and must not be relied on for sales, disputes, taxation or title. Always verify with a licensed surveyor and official land records.</p>
+<h2>6. Third-party services</h2><p>The App relies on Google Firebase, hosting providers, OpenStreetMap and Esri imagery. Their availability and terms are outside our control.</p>
+<h2>7. Availability and changes</h2><p>The App is provided "as is" and "as available". We may change, suspend or discontinue features at any time, and we do not guarantee uninterrupted or error-free service. Back up important documents separately.</p>
+<h2>8. Disclaimer and liability</h2><p>To the maximum extent permitted by law, we give no warranties, and we are not liable for indirect or consequential loss, lost data, or decisions made using the App. Nothing here limits liability that cannot be limited by law.</p>
+<h2>9. Termination</h2><p>You may stop using the App and request deletion at any time. We may suspend or close accounts that break these Terms.</p>
+<h2>10. Intellectual property</h2><p>The App's design and code belong to Abdul Ahad. Map data belongs to its respective providers.</p>
+<h2>11. Governing law</h2><p>These Terms are governed by the laws of Pakistan, and disputes fall under the courts of Lahore, unless mandatory local law says otherwise.</p>
+<h2>12. Changes and contact</h2><p>We may update these Terms; continued use means you accept the update. Questions: <a href="mailto:ahadwattoo2491@gmail.com">ahadwattoo2491@gmail.com</a>.</p>
+<div class="note">This is a general template and not legal advice. Have a qualified lawyer review it.</div></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function openLegal(which) {
+            document.getElementById('legalModal').classList.add('show');
+            ['Privacy', 'Terms'].forEach(function (n) {
+                var on = n.toLowerCase() === which;
+                document.getElementById('legal' + n).classList.toggle('show', on);
+                document.getElementById('tab' + n).classList.toggle('active', on);
+            });
+            document.querySelector('.legal-body').scrollTop = 0;
+        }
+        function closeLegal() { document.getElementById('legalModal').classList.remove('show'); }
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLegal(); });
+    </script>
+
     <!-- COOKIE CONSENT BANNER -->
     <div class="cookie-banner" id="cookieBanner" role="dialog" aria-live="polite" aria-label="Cookie notice">
         <b>🍪 We use cookies</b>
@@ -1074,7 +1143,7 @@
     </script>
 
     <script>
-        console.log('BUILD: compat-v7 (3d + legal)');
+        console.log('BUILD: compat-v8 (in-app legal)');
         window.__fbReady = false;
         (function () {
             var files = ['firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js'];
