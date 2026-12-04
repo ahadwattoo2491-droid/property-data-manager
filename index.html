@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#1e40af">
+    <meta name="theme-color" content="#0a0a0a">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -774,6 +774,68 @@
         .land-search { padding:10px 12px 0; }
         .land-search input { width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:8px; font-size:13px; }
         .land-search input:focus { outline:none; border-color:var(--secondary); box-shadow:0 0 0 3px rgba(59,130,246,.12); }
+
+        /* ===== GOLD & BLACK 3D THEME ===== */
+        :root { --primary:#d4af37; --secondary:#f5c542; --accent:#d4af37; --light:#0a0a0a; --border:#3a3220; --text:#f5f0e1; --gold:#d4af37; --gold2:#f5d76e; --ink:#0a0a0a; --panel:#141414; --card:#1c1c1c; }
+        body { background:var(--ink); color:var(--text); }
+        @keyframes sheen { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+        @keyframes glow { 0%,100%{box-shadow:0 4px 0 #6b5310,0 0 10px rgba(212,175,55,.3)} 50%{box-shadow:0 4px 0 #6b5310,0 0 26px rgba(245,215,110,.75)} }
+        @keyframes float3d { 0%,100%{transform:perspective(600px) rotateY(-9deg) translateZ(0)} 50%{transform:perspective(600px) rotateY(9deg) translateZ(14px)} }
+        @keyframes rise3d { from{opacity:0;transform:perspective(700px) rotateX(-35deg) translateY(24px)} to{opacity:1;transform:perspective(700px) rotateX(0) translateY(0)} }
+        .sidebar, .toolbar, .shapes-section, .lands-list, .sidebar-footer, .docs-section { background:var(--panel) !important; border-color:var(--border) !important; }
+        .sidebar { box-shadow:6px 0 30px rgba(212,175,55,.14); perspective:1000px; }
+        .header { background:linear-gradient(120deg,#000,#2e240a,#000,#2e240a) !important; background-size:300% 100% !important; animation:sheen 8s ease infinite; border-bottom:1px solid var(--gold); color:var(--gold2); }
+        .header-left h1 { color:var(--gold2); text-shadow:0 0 14px rgba(245,215,110,.5); display:inline-block; animation:float3d 5s ease-in-out infinite; }
+        .header-left p, .user-info, .user-email { color:#c9b873; }
+        .logout-btn { background:rgba(212,175,55,.2); color:var(--gold2); }
+        .btn-add, .btn-submit, .btn-save, .cookie-accept, .map-search-row .go { background:linear-gradient(135deg,#b8860b,#f5d76e,#b8860b) !important; background-size:200% 200% !important; color:#111 !important; border:none; animation:sheen 4s ease infinite, glow 2.6s ease-in-out infinite; text-shadow:0 1px 0 rgba(255,255,255,.35); }
+        .toolbar .btn-secondary { background:var(--card) !important; color:var(--gold2) !important; border:1px solid var(--gold) !important; }
+        .btn-cancel, .btn-close, .cookie-decline, .legal-close { background:#2a2616 !important; color:var(--gold2) !important; }
+        .btn-edit { background:var(--gold) !important; color:#111 !important; }
+        .shape-btn { background:var(--card); color:var(--gold2); border:2px solid var(--border); }
+        .shape-btn:hover { border-color:var(--gold); background:#241f0e; }
+        .shape-btn.active { background:linear-gradient(135deg,#b8860b,#f5d76e); color:#111; border-color:var(--gold2); }
+        .shapes-label { color:var(--gold); }
+        .stats { background:#0f0f0f !important; border-color:var(--border) !important; }
+        .stat, .land-item, .file-card { background:var(--card) !important; border-color:var(--border) !important; color:var(--text); }
+        .stat { animation:rise3d .7s backwards; }
+        .stat-label { color:#a89b72; } .stat-value { color:var(--gold2); text-shadow:0 0 10px rgba(245,215,110,.4); }
+        .land-item { border-left:3px solid var(--gold) !important; animation:rise3d .6s backwards; }
+        .land-item:nth-child(2){animation-delay:.08s} .land-item:nth-child(3){animation-delay:.16s} .land-item:nth-child(4){animation-delay:.24s} .land-item:nth-child(n+5){animation-delay:.32s}
+        .land-item:hover, .stat:hover, .file-card:hover { box-shadow:0 0 0 1px var(--gold), 0 14px 30px rgba(212,175,55,.3) !important; }
+        .land-item.active { background:linear-gradient(135deg,#b8860b,#f5d76e) !important; color:#111 !important; }
+        .land-item .area { background:rgba(212,175,55,.18); color:var(--gold2); } .land-item.active .area { background:rgba(0,0,0,.2); color:#111; }
+        .empty-state { color:#a89b72; }
+        input, select, textarea { background:#1c1c1c !important; color:var(--text) !important; border:1px solid var(--border) !important; }
+        input:focus, select:focus, textarea:focus { border-color:var(--gold) !important; box-shadow:0 0 0 3px rgba(212,175,55,.22) !important; outline:none; }
+        input::placeholder, textarea::placeholder { color:#7d7355; }
+        .modal-content, .auth-container, .legal-box { background:var(--panel) !important; color:var(--text); border:1px solid rgba(212,175,55,.55); box-shadow:0 0 44px rgba(212,175,55,.22), 0 24px 60px #000 !important; }
+        .modal-content h2, .auth-container h1, .legal-body h2, .legal-body .meta, .docs-header { color:var(--gold2) !important; }
+        .auth-container p, .form-group label, .form-group-modal label, .consent, .docs-hint, .file-size { color:#d9cfae !important; }
+        .auth-tab { color:#a89b72; } .auth-tab.active { color:var(--gold2); border-bottom-color:var(--gold); }
+        .auth-tabs, .legal-head { border-color:var(--border) !important; } .legal-head { background:#0f0f0f; }
+        .legal-tab.active { color:var(--gold2); border-bottom-color:var(--gold); }
+        .legal-body { color:var(--text); } .legal-body a, .auth-container a, .forgot-link { color:var(--gold2) !important; }
+        .legal-body .note { background:#2a2616; color:var(--gold2); }
+        #detailsContent [style*="1e40af"] { color:var(--gold2) !important; }
+        .auth-screen { background:radial-gradient(circle at 50% 30%, #2e240a, #000 70%) !important; }
+        .auth-container { animation:enter3d .9s cubic-bezier(.2,.8,.2,1) backwards !important; }
+        .app-loader { background:#000 !important; color:var(--gold2); } .app-loader .spinner { border-color:rgba(212,175,55,.3); border-top-color:var(--gold2); }
+        .credit-badge { background:linear-gradient(135deg,#000,#2e240a) !important; border:1px solid var(--gold); color:var(--gold2); }
+        .credit-badge a { color:#fff !important; }
+        .upload-btn { background:#1c1c1c; border-color:var(--gold); color:var(--gold2); } .upload-btn:hover { background:#2a2616; }
+        .file-thumb { background:#0f0f0f; } .file-actions button { background:var(--card); color:var(--gold2); } .file-actions button.del { color:#ef4444; } .file-actions { border-color:var(--border); }
+        .map-search-row { background:var(--panel); border:1px solid var(--gold); box-shadow:0 0 22px rgba(212,175,55,.35); }
+        .map-search-row button { color:var(--gold2); }
+        .search-results { background:var(--panel); border:1px solid var(--border); } .sr-item { color:var(--text); border-color:var(--border); } .sr-item small, .sr-msg { color:#a89b72; } .sr-item:hover { background:#2a2616; }
+        .map-info { background:var(--panel); color:var(--gold2); border:1px solid var(--gold); } .map-info.drawing { background:var(--gold); color:#111; }
+        .cookie-banner { background:#000; border:1px solid var(--gold); } .cookie-banner b { color:var(--gold2); }
+        .install-btn { background:linear-gradient(135deg,#b8860b,#f5d76e); color:#111; }
+        .leaflet-container { background:#0a0a0a; }
+        #map:not(.satellite) .leaflet-tile-pane { filter:invert(1) hue-rotate(180deg) brightness(.82) saturate(.55) sepia(.45); }
+        .leaflet-control-zoom a { background:var(--panel) !important; color:var(--gold2) !important; border-color:var(--border) !important; }
+        .leaflet-popup-content-wrapper, .leaflet-popup-tip { background:var(--panel); color:var(--text); border:1px solid var(--gold); }
+        @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
     </style>
 </head>
 <body>
@@ -891,7 +953,7 @@
                     <p style="margin-top: 8px;">Select a shape and draw on the map</p>
                 </div>
             </div>
-            <div class="sidebar-footer"><div class="legal-links" style="color:#6b7280;margin:0 0 8px"><a href="#" onclick="openLegal('terms');return false;">Terms</a>|<a href="#" onclick="openLegal('privacy');return false;">Privacy</a></div><div class="credit-badge">✨ Created by <b>Abdul Ahad</b><br><a href="mailto:ahadwattoo2491@gmail.com">ahadwattoo2491@gmail.com</a><br><span style="opacity:.7;font-size:10px">v10</span></div></div>
+            <div class="sidebar-footer"><div class="legal-links" style="color:#6b7280;margin:0 0 8px"><a href="#" onclick="openLegal('terms');return false;">Terms</a>|<a href="#" onclick="openLegal('privacy');return false;">Privacy</a></div><div class="credit-badge">✨ Created by <b>Abdul Ahad</b><br><a href="mailto:ahadwattoo2491@gmail.com">ahadwattoo2491@gmail.com</a><br><span style="opacity:.7;font-size:10px">v11</span></div></div>
         </div>
 
         <!-- Map -->
@@ -1007,12 +1069,12 @@
                 var cam = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
                 cam.position.set(0, 7, 14); cam.lookAt(0, 0, 0);
                 var geo = new THREE.PlaneGeometry(60, 60, 48, 48); geo.rotateX(-Math.PI / 2);
-                var terrain = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xbfdbfe, wireframe: true, transparent: true, opacity: 0.35 }));
+                var terrain = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xd4af37, wireframe: true, transparent: true, opacity: 0.35 }));
                 terrain.position.y = -3; scene.add(terrain);
                 var pos = geo.attributes.position, blocks = [], i;
                 for (i = 0; i < 8; i++) {
                     var b = new THREE.Mesh(new THREE.BoxGeometry(1.6 + Math.random() * 2, 1 + Math.random() * 3, 1.6 + Math.random() * 2),
-                        new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.55 }));
+                        new THREE.MeshBasicMaterial({ color: 0xf5d76e, wireframe: true, transparent: true, opacity: 0.6 }));
                     b.position.set((Math.random() - 0.5) * 26, Math.random() * 3 - 1, (Math.random() - 0.5) * 10 - 4);
                     b.userData = { s: 0.2 + Math.random() * 0.5, p: Math.random() * 6, y: b.position.y };
                     scene.add(b); blocks.push(b);
@@ -1020,7 +1082,7 @@
                 var pg = new THREE.BufferGeometry(), pa = new Float32Array(240 * 3);
                 for (i = 0; i < pa.length; i++) pa[i] = (Math.random() - 0.5) * 40;
                 pg.setAttribute('position', new THREE.BufferAttribute(pa, 3));
-                var pts = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xffffff, size: 0.12, transparent: true, opacity: 0.8 }));
+                var pts = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xffd700, size: 0.12, transparent: true, opacity: 0.8 }));
                 scene.add(pts);
                 var mx = 0, my = 0;
                 window.addEventListener('mousemove', function (e) { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
@@ -1056,7 +1118,7 @@
             } catch (err) { console.warn('3D background disabled:', err.message); }
 
             // 3D tilt on cards (mouse only)
-            var sel = '.auth-container, .stat, .land-item';
+            var sel = '.auth-container, .stat, .land-item, .shape-btn, .file-card, .btn-add, .map-search-row';
             document.addEventListener('mousemove', function (e) {
                 var el = e.target.closest && e.target.closest(sel);
                 if (!el || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
@@ -1197,7 +1259,7 @@
     </script>
 
     <script>
-        console.log('BUILD: compat-v10 (search + labels)');
+        console.log('BUILD: compat-v11 (gold 3d + suggestions)');
         window.__fbReady = false;
         (function () {
             var files = ['firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js'];
@@ -2145,6 +2207,7 @@
         }
 
         async function runMapSearch() {
+            clearTimeout(suggestTimer); suggestToken++;
             var q = document.getElementById('mapSearchInput').value.trim();
             if (!q) return;
             showSearchResults('<div class="sr-msg">Searching...</div>');
@@ -2198,6 +2261,7 @@
                 }
                 return;
             }
+            saveRecent(it);
             if (it.bbox && it.bbox.length === 4) {
                 map.fitBounds([[parseFloat(it.bbox[0]), parseFloat(it.bbox[2])], [parseFloat(it.bbox[1]), parseFloat(it.bbox[3])]], { maxZoom: 18 });
             } else {
@@ -2225,10 +2289,68 @@
             });
         })();
 
+        // ============ SEARCH SUGGESTIONS (as you type) ============
+        var suggestTimer = null, suggestToken = 0;
+        function getRecents() { try { return JSON.parse(localStorage.getItem('lm_recent') || '[]'); } catch (e) { return []; } }
+        function saveRecent(it) {
+            if (!it || it.kind !== 'place') return;
+            try {
+                var r = getRecents().filter(function (x) { return x.sub !== it.sub; });
+                r.unshift({ kind: 'place', lat: it.lat, lng: it.lng, bbox: it.bbox || null, label: String(it.label).replace(/^[^A-Za-z0-9]+/, ''), sub: it.sub });
+                localStorage.setItem('lm_recent', JSON.stringify(r.slice(0, 6)));
+            } catch (e) {}
+        }
+        function renderSuggestions(items, header) {
+            mapSearchItems = items;
+            if (!items.length) { document.getElementById('searchResults').classList.remove('show'); return; }
+            showSearchResults((header ? '<div class="sr-msg">' + escapeHtml(header) + '</div>' : '') + items.map(function (it, i) {
+                return '<div class="sr-item" onclick="pickSearchResult(' + i + ')">' + escapeHtml(it.label) + '<small>' + escapeHtml(it.sub) + '</small></div>';
+            }).join(''));
+        }
+        function localMatches(q) {
+            var ql = q.toLowerCase(), out = [];
+            lands.filter(function (l) { return String(l.name || '').toLowerCase().indexOf(ql) !== -1 || String(l.location || '').toLowerCase().indexOf(ql) !== -1; })
+                .slice(0, 3).forEach(function (l) { out.push({ kind: 'land', id: l.id, label: '🏡 ' + l.name, sub: 'Your property' }); });
+            getRecents().filter(function (r) { return (r.label + ' ' + r.sub).toLowerCase().indexOf(ql) !== -1; })
+                .slice(0, 2).forEach(function (r) { out.push(Object.assign({}, r, { label: '🕘 ' + r.label })); });
+            return out;
+        }
+        async function suggest(q) {
+            var token = ++suggestToken, local = localMatches(q);
+            renderSuggestions(local);
+            if (q.length < 3 || parseLatLng(q)) return;
+            try {
+                var res = await withTimeout(fetch('https://photon.komoot.io/api/?limit=5&q=' + encodeURIComponent(q)), 6000, 'Suggest');
+                if (!res.ok) return;
+                var data = await res.json();
+                if (token !== suggestToken) return;
+                var places = (data.features || []).map(function (f) {
+                    var pr = f.properties || {}, c = f.geometry.coordinates, ext = pr.extent;
+                    var parts = [pr.name, pr.street, pr.city || pr.county, pr.state, pr.country].filter(Boolean);
+                    return { kind: 'place', lat: c[1], lng: c[0], bbox: ext ? [ext[3], ext[1], ext[0], ext[2]] : null, label: '📍 ' + (pr.name || parts[0] || q), sub: parts.join(', ') };
+                });
+                renderSuggestions(local.concat(places));
+            } catch (e) { /* suggestions are optional; Enter still runs a full search */ }
+        }
+        (function wireSuggestions() {
+            var input = document.getElementById('mapSearchInput');
+            input.addEventListener('input', function () {
+                clearTimeout(suggestTimer);
+                var q = input.value.trim();
+                if (q.length < 2) { suggestToken++; document.getElementById('searchResults').classList.remove('show'); return; }
+                suggestTimer = setTimeout(function () { suggest(q); }, 450);
+            });
+            input.addEventListener('focus', function () {
+                if (input.value) return;
+                renderSuggestions(getRecents().map(function (r) { return Object.assign({}, r, { label: '🕘 ' + r.label }); }), 'Recent searches');
+            });
+        })();
+
         // ============ SATELLITE LABELS ============
         var labelLayers = [];
         function addLabelLayers() {
             removeLabelLayers();
+            document.getElementById('map').classList.add('satellite');
             var base = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/';
             ['World_Transportation', 'World_Boundaries_and_Places'].forEach(function (name) {
                 labelLayers.push(L.tileLayer(base + name + '/MapServer/tile/{z}/{y}/{x}', { attribution: '© Esri', maxNativeZoom: 18, maxZoom: 20 }).addTo(map));
@@ -2237,6 +2359,7 @@
         function removeLabelLayers() {
             labelLayers.forEach(function (l) { map.removeLayer(l); });
             labelLayers = [];
+            document.getElementById('map').classList.remove('satellite');
         }
 
         function renderLands() {
