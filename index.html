@@ -759,6 +759,21 @@
 
         .install-btn { display:none; position:fixed; right:16px; bottom:16px; z-index:3200; background:#10b981; color:#fff; border:none; border-radius:24px; padding:11px 18px; font-weight:700; font-size:13px; box-shadow:0 6px 20px rgba(0,0,0,.3); cursor:pointer; }
         .install-btn.show { display:block; }
+
+        .map-search { position:absolute; top:12px; left:50%; transform:translateX(-50%); width:min(440px, calc(100% - 130px)); z-index:1100; }
+        .map-search-row { display:flex; background:#fff; border-radius:24px; box-shadow:0 4px 16px rgba(0,0,0,.25); overflow:hidden; }
+        .map-search-row input { flex:1; border:none; padding:11px 16px; font-size:14px; outline:none; min-width:0; }
+        .map-search-row button { border:none; background:none; padding:0 12px; cursor:pointer; font-size:16px; }
+        .map-search-row .go { background:#3b82f6; color:#fff; font-weight:700; font-size:13px; padding:0 16px; }
+        .search-results { display:none; margin-top:6px; background:#fff; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.3); max-height:320px; overflow-y:auto; }
+        .search-results.show { display:block; }
+        .sr-item { padding:10px 14px; font-size:13px; cursor:pointer; border-bottom:1px solid #f3f4f6; }
+        .sr-item:hover { background:#eff6ff; }
+        .sr-item small { display:block; color:#6b7280; font-size:11px; }
+        .sr-msg { padding:12px 14px; font-size:13px; color:#6b7280; }
+        .land-search { padding:10px 12px 0; }
+        .land-search input { width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:8px; font-size:13px; }
+        .land-search input:focus { outline:none; border-color:var(--secondary); box-shadow:0 0 0 3px rgba(59,130,246,.12); }
     </style>
 </head>
 <body>
@@ -869,19 +884,28 @@
                 </div>
             </div>
 
+            <div class="land-search"><input type="search" id="landSearch" placeholder="🔎 Search my properties..." oninput="onLandSearch(this.value)" autocomplete="off"></div>
             <div class="lands-list" id="landsList">
                 <div class="empty-state">
                     <p>📍</p>
                     <p style="margin-top: 8px;">Select a shape and draw on the map</p>
                 </div>
             </div>
-            <div class="sidebar-footer"><div class="legal-links" style="color:#6b7280;margin:0 0 8px"><a href="#" onclick="openLegal('terms');return false;">Terms</a>|<a href="#" onclick="openLegal('privacy');return false;">Privacy</a></div><div class="credit-badge">✨ Created by <b>Abdul Ahad</b><br><a href="mailto:ahadwattoo2491@gmail.com">ahadwattoo2491@gmail.com</a><br><span style="opacity:.7;font-size:10px">v9</span></div></div>
+            <div class="sidebar-footer"><div class="legal-links" style="color:#6b7280;margin:0 0 8px"><a href="#" onclick="openLegal('terms');return false;">Terms</a>|<a href="#" onclick="openLegal('privacy');return false;">Privacy</a></div><div class="credit-badge">✨ Created by <b>Abdul Ahad</b><br><a href="mailto:ahadwattoo2491@gmail.com">ahadwattoo2491@gmail.com</a><br><span style="opacity:.7;font-size:10px">v10</span></div></div>
         </div>
 
         <!-- Map -->
         <div class="map-container">
             <div id="map"></div>
             <div class="map-info" id="mapInfo"></div>
+            <div class="map-search" id="mapSearch">
+                <div class="map-search-row">
+                    <input type="text" id="mapSearchInput" placeholder="Search place, address or lat,lng..." autocomplete="off">
+                    <button type="button" id="mapSearchClear" title="Clear" style="display:none">✕</button>
+                    <button type="button" class="go" id="mapSearchGo">Search</button>
+                </div>
+                <div class="search-results" id="searchResults"></div>
+            </div>
         </div>
     </div>
 
@@ -1173,7 +1197,7 @@
     </script>
 
     <script>
-        console.log('BUILD: compat-v9 (pwa)');
+        console.log('BUILD: compat-v10 (search + labels)');
         window.__fbReady = false;
         (function () {
             var files = ['firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js'];
@@ -1676,14 +1700,17 @@
                     maxZoom: 19
                 }).addTo(map);
                 isSatelliteMode = false;
+                removeLabelLayers();
                 btn.textContent = '🛰️ Toggle Map View';
             } else {
                 map.removeLayer(tileLayer);
                 tileLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
                     attribution: '© Esri',
-                    maxZoom: 19
+                    maxNativeZoom: 18,
+                    maxZoom: 20
                 }).addTo(map);
                 isSatelliteMode = true;
+                addLabelLayers();
                 btn.textContent = '📍 Toggle Map View';
             }
         }
@@ -2085,6 +2112,133 @@
             }
         }
 
+        // ============ SEARCH (map + properties) ============
+        var landFilter = '';
+        var mapSearchItems = [];
+        var searchLayer = null;
+
+        function filteredLands() {
+            if (!landFilter) return lands;
+            return lands.filter(function (l) {
+                return [l.name, l.location, l.type, l.status, l.notes].some(function (v) {
+                    return String(v || '').toLowerCase().indexOf(landFilter) !== -1;
+                });
+            });
+        }
+
+        function onLandSearch(v) {
+            landFilter = String(v || '').trim().toLowerCase();
+            renderLands();
+        }
+
+        function parseLatLng(q) {
+            var m = q.match(/^\s*(-?\d{1,2}(?:\.\d+)?)\s*[, ]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/);
+            if (!m) return null;
+            var a = parseFloat(m[1]), b = parseFloat(m[2]);
+            return (Math.abs(a) > 90 || Math.abs(b) > 180) ? null : { lat: a, lng: b };
+        }
+
+        function showSearchResults(html) {
+            var box = document.getElementById('searchResults');
+            box.innerHTML = html;
+            box.classList.add('show');
+        }
+
+        async function runMapSearch() {
+            var q = document.getElementById('mapSearchInput').value.trim();
+            if (!q) return;
+            showSearchResults('<div class="sr-msg">Searching...</div>');
+            mapSearchItems = [];
+            var ql = q.toLowerCase();
+            lands.filter(function (l) {
+                return String(l.name || '').toLowerCase().indexOf(ql) !== -1 || String(l.location || '').toLowerCase().indexOf(ql) !== -1;
+            }).slice(0, 4).forEach(function (l) {
+                mapSearchItems.push({ kind: 'land', id: l.id, label: '🏡 ' + l.name, sub: 'Your property' });
+            });
+            var ll = parseLatLng(q);
+            var errorMsg = '';
+            if (ll) {
+                mapSearchItems.push({ kind: 'place', lat: ll.lat, lng: ll.lng, label: '📍 Coordinates', sub: ll.lat + ', ' + ll.lng });
+            } else {
+                try {
+                    var res = await withTimeout(fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&q=' + encodeURIComponent(q)), 10000, 'Search');
+                    if (!res.ok) throw new Error('Search service returned ' + res.status);
+                    var data = await res.json();
+                    data.forEach(function (d) {
+                        mapSearchItems.push({ kind: 'place', lat: parseFloat(d.lat), lng: parseFloat(d.lon), bbox: d.boundingbox, label: d.display_name.split(',').slice(0, 2).join(','), sub: d.display_name });
+                    });
+                } catch (err) {
+                    console.warn('Map search error:', err);
+                    errorMsg = 'Could not reach the search service. Check your connection and try again.';
+                }
+            }
+            if (!mapSearchItems.length) {
+                showSearchResults('<div class="sr-msg">' + escapeHtml(errorMsg || 'No results found. Try a different spelling or add the city.') + '</div>');
+                return;
+            }
+            showSearchResults(mapSearchItems.map(function (it, i) {
+                return '<div class="sr-item" onclick="pickSearchResult(' + i + ')">' + escapeHtml(it.label) + '<small>' + escapeHtml(it.sub) + '</small></div>';
+            }).join(''));
+        }
+
+        function pickSearchResult(i) {
+            var it = mapSearchItems[i];
+            if (!it || !map) return;
+            document.getElementById('searchResults').classList.remove('show');
+            if (it.kind === 'land') {
+                var pl = polygons[it.id];
+                if (pl && pl.layer && pl.layer.getBounds) {
+                    map.fitBounds(pl.layer.getBounds().pad(0.4));
+                    if (pl.layer.setStyle) {
+                        pl.layer.setStyle({ color: '#10b981', weight: 4 });
+                        setTimeout(function () { pl.layer.setStyle({ color: '#3b82f6', weight: 2 }); }, 3000);
+                    }
+                } else {
+                    alert('This property has no map boundary saved.');
+                }
+                return;
+            }
+            if (it.bbox && it.bbox.length === 4) {
+                map.fitBounds([[parseFloat(it.bbox[0]), parseFloat(it.bbox[2])], [parseFloat(it.bbox[1]), parseFloat(it.bbox[3])]], { maxZoom: 18 });
+            } else {
+                map.flyTo([it.lat, it.lng], 17);
+            }
+            if (!searchLayer) searchLayer = L.layerGroup().addTo(map);
+            searchLayer.clearLayers();
+            L.circleMarker([it.lat, it.lng], { radius: 9, color: '#ffffff', weight: 3, fillColor: '#ef4444', fillOpacity: 1 })
+                .addTo(searchLayer).bindPopup(escapeHtml(it.sub || it.label)).openPopup();
+        }
+
+        (function wireMapSearch() {
+            var input = document.getElementById('mapSearchInput');
+            var clear = document.getElementById('mapSearchClear');
+            document.getElementById('mapSearchGo').addEventListener('click', runMapSearch);
+            input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); runMapSearch(); } });
+            input.addEventListener('input', function () { clear.style.display = input.value ? 'block' : 'none'; });
+            clear.addEventListener('click', function () {
+                input.value = ''; clear.style.display = 'none';
+                document.getElementById('searchResults').classList.remove('show');
+                if (searchLayer) searchLayer.clearLayers();
+            });
+            document.addEventListener('click', function (e) {
+                if (!document.getElementById('mapSearch').contains(e.target)) document.getElementById('searchResults').classList.remove('show');
+            });
+        })();
+
+        // ============ SATELLITE LABELS ============
+        var labelLayers = [];
+        function addLabelLayers() {
+            removeLabelLayers();
+            var base = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/';
+            ['World_Transportation', 'World_Boundaries_and_Places'].forEach(function (name) {
+                labelLayers.push(L.tileLayer(base + name + '/MapServer/tile/{z}/{y}/{x}', { attribution: '© Esri', maxNativeZoom: 18, maxZoom: 20 }).addTo(map));
+            });
+        }
+        function removeLabelLayers() {
+            labelLayers.forEach(function (l) { map.removeLayer(l); });
+            labelLayers = [];
+        }
+
         function renderLands() {
             const list = document.getElementById('landsList');
 
@@ -2093,10 +2247,15 @@
                 return;
             }
 
-            list.innerHTML = lands.map(land => `
+            const shown = filteredLands();
+            if (shown.length === 0) {
+                list.innerHTML = '<div class="empty-state"><p>🔎</p><p style="margin-top: 8px;">No properties match your search.</p></div>';
+                return;
+            }
+            list.innerHTML = shown.map(land => `
                 <div class="land-item ${currentLandId === land.id ? 'active' : ''}" onclick="selectLand('${land.id}')" id="item-${land.id}">
-                    <h3>${land.name}</h3>
-                    <p>${land.location || 'No location'}</p>
+                    <h3>${escapeHtml(land.name)}</h3>
+                    <p>${escapeHtml(land.location || 'No location')}</p>
                     <span class="area">${land.area.toLocaleString(undefined, {maximumFractionDigits: 0})} m²</span>
                 </div>
             `).join('');
